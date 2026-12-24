@@ -1,0 +1,157 @@
+Repository: search-run-receipt - Version 2 - 2026-12-24
+
+ARCHITECTURE
+
+This document describes the planned structure of search_run_receipt.
+
+TERMS USED IN THIS DOCUMENT
+
+• A crate is Rust's word for a package of code.
+
+• A module is a named part of the code with its own boundary.
+
+• A trait is Rust's word for an agreed set of functions that several implementations can provide.
+
+CRATE LAYOUT
+
+The repository holds one crate named search_run_receipt that builds one library and one command-line program.
+
+• src/lib.rs publishes the library interface.
+
+• src/main.rs passes the arguments to command_line_run and exits with its code.
+
+• schemas holds the JSON schemas for the rule file, the JSON trial export, the receipt, the report and the configuration file.
+
+• conformance holds example inputs and expected outputs.
+
+• libraries holds the thin wrapper for Python. The wrappers for Java, JavaScript or TypeScript, Go, and C Sharp are not written.
+
+• docs holds these seven documents.
+
+MODULE LIST
+
+• command_line hides how arguments become settings and results become exit codes.
+
+• configuration hides how defaults, the settings file and options are merged.
+
+• error_model hides the error types and their exit codes.
+
+• location hides how local, gs://, s3:// and abfss:// texts are parsed.
+
+• storage_adapter holds the trait for reading a location and writing it atomically, meaning completely or not at all, with one implementation for each platform.
+
+• strict_json hides JSON parsing that refuses repeated keys.
+
+• rule_reader hides the rule file format.
+
+• csv_table hides strict table splitting, and refuses stray and unclosed quotes.
+
+• trial_reader hides CSV and JSON trial formats and column naming.
+
+• exact_decimal hides how numbers are held and compared without rounding.
+
+• selection hides eligibility, comparison and the findings.
+
+• search_space hides the search space check.
+
+• ladder hides the tuning ladder, so that it can be removed by deleting one module if the Owner does not confirm it.
+
+• receipt hides the receipt fields and the three run functions.
+
+• canonical_json hides the canonical byte form and the hash.
+
+• report_writer hides how reports and receipts are written.
+
+DATA FLOW
+
+Locations are read by storage_adapter into bytes.
+
+rule_reader and trial_reader turn bytes into a rule and trials.
+
+selection, with search_space and ladder, turns them into a judgement.
+
+receipt assembles the receipt, canonical_json seals it, and report_writer writes it through storage_adapter.
+
+The core from rule to judgement performs no input or output and calls no vendor library, so its answers are the same on every platform.
+
+INTERFACES
+
+• storage_adapter_read_bytes takes a location and a size limit and returns bytes or an unreadable input error.
+
+• storage_adapter_write_atomically takes a location and bytes and returns success or an error.
+
+• selection_judge takes trials, a rule and a declared winner and returns a verdict, a computed winner, findings and warnings.
+
+• canonical_json_hash takes a document and returns the sha256 text.
+
+CANONICAL FORM
+
+Canonical JSON sorts object keys, adds no spaces, and writes text in one fixed escaping, following the JSON Canonicalization Scheme published as RFC 8785 (Request For Comments 8785) where it applies.
+
+Decimal values are stored as text in one normal form, so that no floating point number appears in a receipt and 0.50 and 0.5 are written alike.
+
+Counts are whole numbers.
+
+STORAGE AND PLATFORM ADAPTERS
+
+The local file adapter is the baseline and needs no account.
+
+The three cloud adapters are optional build features on the open source object_store library of the Apache Arrow project. One platform file for each cloud is the only place its client is named.
+
+Credentials come only from each platform's standard environment settings and are never written to receipts or logs.
+
+Continuous integration (CI), the automatic checks that run on every change, needs only the exit code, so GitHub Actions, Google Cloud Build, AWS CodeBuild and Azure Pipelines run the same command.
+
+ERROR MODEL
+
+• configuration_error and schema_error give exit code two.
+
+• unreadable_input_error, including oversized files and unreachable locations, and unwritable output give exit code three.
+
+• internal_error gives exit code four, and a program crash is caught and turned into it.
+
+• Findings are results, not errors, and give exit code one.
+
+SECURITY
+
+Inputs are data only and are never executed.
+
+CSV cells are never interpreted as formulas.
+
+File size, trial count and nesting depth have limits.
+
+The content hash is not a signature, so it shows that a receipt is consistent with itself and not who made it.
+
+OBSERVABILITY
+
+One JSON log line for each run goes to standard error with the command, verdict, trial count, finding codes and exit code, and without trial values.
+
+THE THIN LIBRARIES
+
+Each library runs the command-line program, reads its JSON report and returns it, with no decision logic of its own.
+
+TECHNOLOGY CHOICES AND REASONS
+
+• Rust, because the constitution names it and it gives one self-contained program.
+
+• Exact decimal numbers, so that ties and near ties are judged as written.
+
+• SHA-256, because it is standard and available everywhere.
+
+• No database, because a receipt is one file.
+
+CODE QUALITY RULES THAT SHAPE THE DESIGN
+
+Files stay at most five hundred lines and functions at most fifty.
+
+All code carries English Readable Code comments with Purpose clauses.
+
+All names are whole-word snake_case beginning with the module name.
+
+No code is shared with or copied from any sibling tool.
+
+FIT TO THE TEAM AND ARCHITECTURE REFLECTION
+
+The team is one Owner with assistants, so one small crate with clear module boundaries fits better than several packages.
+
+The hardest changeable decisions are the export formats and the selection rule language, and each sits inside one module.

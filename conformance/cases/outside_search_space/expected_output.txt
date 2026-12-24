@@ -1,0 +1,30 @@
+{
+  "computed_winner": "trial_52",
+  "declared_winner": "trial_52",
+  "findings": [],
+  "mode": "files",
+  "report_version": "1",
+  "set_aside": [
+    {
+      "reasons": [
+        "constraint_violated: size_megabytes less_than_or_equal 50"
+      ],
+      "trial_identifier": "trial_44"
+    }
+  ],
+  "tool_version": "0.1.0",
+  "trial_count": 4,
+  "verdict": "valid",
+  "warnings": [
+    {
+      "code": "data_hash_missing",
+      "detail": "no data_hash is stated",
+      "trial_identifier": null
+    },
+    {
+      "code": "parameter_outside_search_space",
+      "detail": "parameter learning_rate has the setting 0.01",
+      "trial_identifier": "trial_12"
+    }
+  ]
+}

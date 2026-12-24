@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Check report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "tool_version",
+    "mode",
+    "verdict",
+    "trial_count",
+    "declared_winner",
+    "computed_winner",
+    "findings",
+    "warnings",
+    "set_aside"
+  ],
+  "properties": {
+    "report_version": {
+      "const": "1"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "files",
+        "receipt"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "valid",
+        "inconsistent"
+      ]
+    },
+    "trial_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "declared_winner": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "computed_winner": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "trial_identifier",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trial_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "trial_identifier",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trial_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "set_aside": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trial_identifier",
+          "reasons"
+        ],
+        "properties": {
+          "trial_identifier": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

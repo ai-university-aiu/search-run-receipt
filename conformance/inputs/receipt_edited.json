@@ -1,0 +1,108 @@
+{
+  "computed_winner": "trial_52",
+  "content_hash": "sha256:205cccc916bd7b8e91df49eb806d5a3142cc954f2c606ff885f95d50e3b67766",
+  "data_hash": null,
+  "declared_winner": "trial_52",
+  "findings": [],
+  "receipt_version": "1",
+  "rule": {
+    "constraints": [
+      {
+        "column": "size_megabytes",
+        "operator": "less_than_or_equal",
+        "value": "50"
+      }
+    ],
+    "declared_trial_count": 4,
+    "direction": "maximize",
+    "eligible_statuses": [
+      "complete"
+    ],
+    "metric": "accuracy",
+    "parameter_columns": [
+      "learning_rate"
+    ],
+    "rule_version": "1",
+    "status_column": "status",
+    "tie_break": [
+      {
+        "column": "size_megabytes",
+        "direction": "minimize"
+      }
+    ],
+    "trial_identifier_column": "trial_identifier"
+  },
+  "rule_source_hash": "sha256:07d3fc011330c55edb3e92920dd284f9d3b3deac10f11d9376df1a8421a16c4e",
+  "search_space": null,
+  "set_aside": [
+    {
+      "reasons": [
+        "constraint_violated: size_megabytes less_than_or_equal \"50\""
+      ],
+      "trial_identifier": "trial_44"
+    }
+  ],
+  "tool_version": "0.1.0",
+  "trial_count": 4,
+  "trials": [
+    {
+      "parameters": {
+        "learning_rate": "0.01"
+      },
+      "status": "complete",
+      "trial_identifier": "trial_12",
+      "values": {
+        "accuracy": "0.902",
+        "size_megabytes": "41"
+      }
+    },
+    {
+      "parameters": {
+        "learning_rate": "0.003"
+      },
+      "status": "complete",
+      "trial_identifier": "trial_37",
+      "values": {
+        "accuracy": "0.914",
+        "size_megabytes": "48"
+      }
+    },
+    {
+      "parameters": {
+        "learning_rate": "0.001"
+      },
+      "status": "complete",
+      "trial_identifier": "trial_44",
+      "values": {
+        "accuracy": "0.951",
+        "size_megabytes": "77"
+      }
+    },
+    {
+      "parameters": {
+        "learning_rate": "0.002"
+      },
+      "status": "complete",
+      "trial_identifier": "trial_52",
+      "values": {
+        "accuracy": "0.999",
+        "size_megabytes": "46"
+      }
+    }
+  ],
+  "trials_source_hash": "sha256:c2504626afc8e4ace02ba13f6a9e9650cfcda8736ae6fdee87edc3e80e0c7cf7",
+  "tuning_ladder": null,
+  "verdict": "valid",
+  "warnings": [
+    {
+      "code": "data_hash_missing",
+      "detail": "no data_hash is stated",
+      "trial_identifier": null
+    },
+    {
+      "code": "search_space_missing",
+      "detail": "no search_space is stated",
+      "trial_identifier": null
+    }
+  ]
+}

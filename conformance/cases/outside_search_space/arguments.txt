@@ -1,0 +1,7 @@
+check
+--trials
+inputs/trials.csv
+--rule
+inputs/rule_space.json
+--declared_winner
+trial_52

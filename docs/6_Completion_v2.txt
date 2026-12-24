@@ -1,0 +1,87 @@
+Repository: search-run-receipt - Version 2 - 2026-12-24
+
+COMPLETION
+
+TERMS USED IN THIS DOCUMENT
+
+• A compatibility matrix is a table showing the support status of each platform for each feature.
+
+• An emulator is a free program on the user's own machine that imitates a cloud service.
+
+WHAT EXISTS TODAY
+
+Version 0.1.0 is built: the build and check commands, the CSV and JSON readers, exact decimal comparison, the selection check, the search space warnings, the tuning ladder, the sealed receipt and its recheck, five JSON schemas, fourteen conformance cases, the storage adapters, a Python library and a paper.
+
+No release and no tag exists.
+
+HOW IT WAS TESTED
+
+All testing was on one Linux machine with Rust 1.96.0.
+
+• cargo test: 25 tests, all passed.
+
+• EMULATOR_TESTS=1 cargo test --all-features: 31 tests, all passed. They include 2 tests against a memory stand-in for a cloud store and 4 emulator tests.
+
+• cargo clippy --all-targets --all-features: no warnings.
+
+• The Python library: 1 test that runs all fourteen conformance cases, passed.
+
+• Comment check: no uncommented code line in the Rust and Python files.
+
+The property tests run 200 generated cases each.
+
+MEASURED PERFORMANCE
+
+On a 12th Gen Intel Core i7-12700H laptop processor, with 100,000 generated trials in a 4,892,080 byte CSV file, while other builds were running on the same machine, one run of each gave:
+
+• check of the files: 0.84 seconds.
+
+• build of the receipt: 5.42 seconds.
+
+• check of the receipt, 24,471,565 bytes: 7.96 seconds and about 887,000 kilobytes of peak memory.
+
+These are single runs and not a benchmark.
+
+COMPATIBILITY MATRIX
+
+• Open Source Software on the user's own machine: built and tested on Linux. macOS and Windows are untested.
+
+• Amazon Web Services: adapter built, read and write tested against the emulator moto. Real cloud untested.
+
+• Microsoft Azure: adapter built, read and write tested against the emulator Azurite through its blob endpoint. Real cloud and the data lake endpoint untested.
+
+• Google Cloud Platform: adapter built. Reading tested against the emulator fake-gcs-server. That emulator refused the write. The emulator storage-testbench received the written bytes, which were read back through its own interface, but the adapter reported an error because the emulator's answer lacks what the client needs. A successful write reported by the adapter is therefore not tested on Google, and real Google is untested.
+
+WHAT IS NOT BUILT
+
+• The thin libraries for Java, JavaScript or TypeScript, Go and C Sharp.
+
+• Continuous integration and published binaries.
+
+KNOWN LIMITS
+
+• It cannot reproduce a search.
+
+• It cannot detect trials left out of an export unless a true trial count is declared.
+
+• The hash detects edits after sealing and not forgery before it, and a wholly rebuilt receipt has a valid hash.
+
+• It cannot tell whether the rule was written after the results were seen.
+
+• It does not correct for selection bias.
+
+• Export shapes of Google Vertex AI and Amazon SageMaker have not been read.
+
+• Real exports from Optuna or any other framework were not tried. All tests use written or generated tables.
+
+DEPLOYMENT AND MONITORING
+
+The tool is a single program that a user runs, so there is no service to deploy or monitor.
+
+NEXT WORK
+
+• Try exports from real search frameworks.
+
+• Test against real clouds when the Owner provides accounts.
+
+• Write the remaining libraries.

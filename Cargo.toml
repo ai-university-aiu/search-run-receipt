@@ -1,0 +1,38 @@
+[package]
+name = "search_run_receipt"
+version = "0.1.0"
+edition = "2024"
+description = "Rechecks the declared winner of an automated model search against the stated selection rule and seals a receipt."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/search-run-receipt"
+
+[lib]
+name = "search_run_receipt"
+path = "src/lib.rs"
+
+[[bin]]
+name = "search_run_receipt"
+path = "src/main.rs"
+
+[dependencies]
+futures = { version = "0.3", default-features = false, features = ["std"], optional = true }
+jsonschema = { version = "0.67.0", default-features = false }
+object_store = { version = "0.13", default-features = false, optional = true }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["arbitrary_precision"] }
+sha2 = "0.11"
+tokio = { version = "1", features = ["rt"], optional = true }
+
+[dev-dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+proptest = "1.12"
+
+[profile.release]
+opt-level = 3
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]
+google_cloud = ["cloud_storage", "object_store/gcp"]
+amazon_web_services = ["cloud_storage", "object_store/aws"]
+microsoft_azure = ["cloud_storage", "object_store/azure"]

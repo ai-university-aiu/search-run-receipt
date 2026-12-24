@@ -1,0 +1,267 @@
+Repository: search-run-receipt - Version 2 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the logic of search_run_receipt in English Readable Code (ERC), which is a formal notation that expresses logic as structured English sentences that can be translated mechanically into code.
+
+It is a stand-alone ERC specification with no real programming code beneath it, so it carries no Purpose clauses.
+
+Every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+Call the function configuration_load with parameter arguments and store the result in settings.
+
+If settings is a configuration error, then return exit code two to the calling function.
+
+If the command name is equal to build, then call the function receipt_run_build with parameter settings and store the result in exit_code.
+
+Else if settings holds a receipt location, then call the function receipt_run_check_receipt with parameter settings and store the result in exit_code.
+
+Otherwise, call the function receipt_run_check_files with parameter settings and store the result in exit_code.
+
+Return exit_code to the calling function.
+
+End the function definition.
+
+Each error returned by a called function is turned into exit code two, three, or four by error_model_exit_code, and no receipt is written for those errors.
+
+READING THE INPUTS
+
+Define a function called rule_reader_read with parameter location that performs the following operations:
+
+Call the function storage_adapter_read_bytes with parameter location and store the result in rule_bytes.
+
+Call the function strict_json_parse with parameter rule_bytes and store the result in document.
+
+If document does not match the rule schema, then return a schema error to the calling function.
+
+If tie_break in document is missing or empty, then return a schema error that says a tie-break must be stated to the calling function.
+
+Return the rule built from document and the hash of rule_bytes to the calling function.
+
+End the function definition.
+
+Define a function called trial_reader_read with parameters location and rule that performs the following operations:
+
+Call the function storage_adapter_read_bytes with parameter location and store the result in trial_bytes.
+
+If location ends in csv, then call the function trial_reader_parse_csv with parameter trial_bytes and store the result in rows.
+
+Else if location ends in json, then call the function trial_reader_parse_json with parameter trial_bytes and store the result in rows.
+
+Otherwise, return a schema error that names the unsupported format to the calling function.
+
+If any column that the rule names is absent from the header or from a row, then return a schema error that names the column to the calling function.
+
+Create a dictionary variable called trials with initial value empty dictionary.
+
+For each row in rows, perform the following operations:
+
+Call the function trial_reader_trial_from_row with parameters row and rule and store the result in trial.
+
+If the identifier of trial is empty or is already a key in trials, then return a schema error to the calling function.
+
+Set the entry of trials for the identifier of trial to trial.
+
+End the loop.
+
+Return the trials sorted by identifier and the hash of trial_bytes to the calling function.
+
+End the function definition.
+
+Numbers are converted with exact_decimal_parse, which keeps every written digit, and a value that is empty, infinite, or not-a-number is marked unusable.
+
+THE SELECTION
+
+Define a function called selection_ineligibility_reasons with parameters trial and rule that performs the following operations:
+
+Create a list variable called reasons with initial value empty list.
+
+If the status of trial is not in the eligible statuses of rule, then add status_not_eligible to the end of reasons.
+
+If rule lists eligible trials and the identifier of trial is not among them, then add trial_not_listed to the end of reasons.
+
+If the metric value or any tie-break value of trial is unusable, then add metric_value_unusable to the end of reasons.
+
+For each constraint in the constraints of rule, perform the following operations:
+
+If the call of selection_constraint_holds with parameters trial and constraint returns false, then add constraint_violated with the constraint to the end of reasons.
+
+End the loop.
+
+Return reasons to the calling function.
+
+End the function definition.
+
+selection_constraint_holds compares exact decimals for number constraints and exact text for equal, not_equal, and one_of on text, returns false for an unusable value, and returns a schema error when an ordering operator meets text.
+
+Define a function called selection_compare with parameters first_trial, second_trial and rule that performs the following operations:
+
+Create a list variable called ordering_keys with initial value the metric with its direction followed by every tie-break item of rule.
+
+For each key in ordering_keys, perform the following operations:
+
+If the values of the two trials for key differ, then return the trial that is better in the direction of key to the calling function.
+
+End the loop.
+
+Return tied to the calling function.
+
+End the function definition.
+
+Define a function called selection_judge with parameters trials, rule and declared_winner that performs the following operations:
+
+Create lists called eligible, findings and warnings, each with initial value empty list.
+
+For each trial in trials, perform the following operations:
+
+Call the function selection_ineligibility_reasons with parameters trial and rule and store the result in reasons.
+
+If reasons is empty, then add trial to the end of eligible.
+
+If reasons holds an unusable value, or a gate value of trial is unusable, then add metric_value_unusable for trial to the end of warnings.
+
+If reasons is not empty, then add trial and reasons to the end of set_aside.
+
+End the loop.
+
+Create a list variable called best_trials with initial value empty list.
+
+For each trial in eligible, perform the following operations:
+
+If best_trials is empty or trial is better than the first of best_trials, then set best_trials to the list holding only trial.
+
+Else if trial is tied with the first of best_trials, then add trial to the end of best_trials.
+
+End the loop.
+
+If best_trials is empty, then add no_eligible_trial to the end of findings.
+
+If the length of best_trials is greater than one, then add unresolved_tie naming best_trials to the end of findings.
+
+If declared_winner is not a key in trials, then add declared_winner_not_found to the end of findings.
+
+Otherwise, perform the following actions:
+
+For each reason of the declared trial, add the matching ineligible_winner or constraint_violated finding to the end of findings.
+
+If best_trials is not empty and its first trial is better than the declared trial, or the declared trial is ineligible, then add better_trial_exists naming that first trial to the end of findings.
+
+End the conditional block.
+
+If rule holds a declared trial count that differs from the length of trials, then add trial_count_differs to the end of warnings.
+
+Call the function search_space_check with parameters trials and rule, and add its warnings to the end of warnings.
+
+Call the function ladder_check with parameters trials and rule, and add its findings to the end of findings.
+
+Set computed_winner to the identifier in best_trials if its length is one, and to none otherwise.
+
+Set verdict to valid if findings is empty, and to inconsistent otherwise.
+
+Sort findings and warnings by code and then by trial identifier.
+
+Return verdict, computed_winner, findings, warnings and set_aside to the calling function.
+
+End the function definition.
+
+An ineligible declared winner gets better_trial_exists only as the pointer to the trial that should have won, and it is omitted when no eligible trial exists.
+
+THE SEARCH SPACE AND THE LADDER
+
+search_space_check adds parameter_outside_search_space for each parameter value that is not in the allowed list or lies outside the minimum and maximum, and adds search_space_missing when no search space is given.
+
+Define a function called ladder_check with parameters trials and rule that performs the following operations:
+
+Create a list variable called findings with initial value empty list.
+
+If rule has no tuning ladder, then return findings to the calling function.
+
+Create a variable called failed_gate with initial value none.
+
+Create a set variable called seen_identifiers with initial value empty set.
+
+For each rung in the tuning ladder, perform the following operations:
+
+If any identifier of rung is missing from trials or is already in seen_identifiers, then return a schema error to the calling function.
+
+Add the identifiers of rung to seen_identifiers.
+
+If failed_gate is not none and rung lists any trial, then add ladder_gate_not_passed for rung, naming failed_gate, to the end of findings.
+
+If no eligible status trial of rung meets the gate of rung and failed_gate is none, then set failed_gate to the gate of rung.
+
+End the loop.
+
+Return findings to the calling function.
+
+End the function definition.
+
+BUILDING AND CHECKING RECEIPTS
+
+Define a function called receipt_run_build with parameter settings that performs the following operations:
+
+Call the function rule_reader_read with the rule location and store the result in rule.
+
+Call the function receipt_resolve_declared_winner with parameters settings and rule and store the result in declared_winner.
+
+Call the function trial_reader_read with parameters the trials location and rule and store the result in trials.
+
+Call the function selection_judge with parameters trials, rule and declared_winner and store the result in judgement.
+
+Call the function receipt_assemble with parameters trials, rule, declared_winner and judgement and store the result in receipt.
+
+Set the content_hash of receipt to the result of calling canonical_json_hash with receipt without content_hash.
+
+Call the function report_writer_write_atomically with parameters the output location and receipt.
+
+Return zero to the calling function if the verdict is valid, and one otherwise.
+
+End the function definition.
+
+receipt_resolve_declared_winner returns a configuration error when the command line and rule give no winner or give two different winners.
+
+receipt_run_check_files performs the same reading and judging, writes the report, and writes no receipt.
+
+Define a function called receipt_run_check_receipt with parameter settings that performs the following operations:
+
+Call the function strict_json_parse with the bytes of the receipt location and store the result in receipt.
+
+If receipt has no receipt_version or no content_hash, then return exit code two to the calling function.
+
+Call the function canonical_json_hash with receipt without content_hash and store the result in recomputed_hash.
+
+Call the function receipt_rejudge with parameter receipt, which checks the schema, restores the rule and trials, calls selection_judge, and adds receipt_verdict_mismatch when a stored verdict, computed winner, findings, warnings, set aside list, trial count, trials or rule differ, and store the result in judgement.
+
+If recomputed_hash is equal to the content_hash of receipt, then set findings to the findings of judgement, and return any error of receipt_rejudge to the calling function.
+
+Otherwise, set findings to content_hash_mismatch together with the findings of judgement, or to content_hash_mismatch alone when receipt_rejudge returned an error.
+
+Call the function report_writer_write with the report built from findings and judgement.
+
+Return zero to the calling function if findings is empty, and one otherwise.
+
+End the function definition.
+
+TEST PLAN
+
+Test-Driven Development (TDD) means writing a failing test first and then the code that passes it.
+
+The Chicago School style, which uses real parts and checks results, covers selection, ladder_check, search_space_check, exact_decimal, trial_reader, canonical_json and whole commands on example files.
+
+The London School style, which uses stand-in fakes called mocks, covers the calls from the three receipt functions to storage_adapter and report_writer, for example that no receipt is written after a read error.
+
+Planned tests for each piece:
+
+• Each finding and each warning has one example that produces it and one near example that does not.
+
+• Shuffling the rows of an export leaves the receipt unchanged apart from trials_source_hash.
+
+• A generated set of trials is judged by the tool and by a simple sort written in the test, and the two must agree.
+
+• Every single-field edit of a receipt is detected.
+
+• Each of exit codes zero to four has a test.

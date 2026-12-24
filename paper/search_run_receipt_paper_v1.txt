@@ -1,0 +1,81 @@
+search_run_receipt: Rechecking the Declared Winner of an Automated Model Search
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+An automated model search tries many models and reports one winner.
+
+We describe search_run_receipt, a small command-line program that reads the exported trials of such a search and the stated selection rule, rechecks by exact comparison that the declared winner is best under that rule, and records the evidence in a receipt sealed with a content hash.
+
+The evidence for the tool is a small set of written and generated tests, not a study of real searches.
+
+THE PROBLEM
+
+A trial is one attempt in a search.
+
+A selection rule says how the winner is chosen, for example the highest accuracy among trials of at most 50 megabytes.
+
+A reader who receives only the name of the winner cannot tell whether that rule was followed.
+
+Optuna, a widely used search library, can choose a best trial inside its own records, and experiment trackers can rank runs.
+
+Our searches, recorded in the Definition document of the repository, found no free tool that takes an export from any framework with a stated rule, rechecks the declared winner, and writes a sealed record of the check.
+
+The searches were limited, and the last recheck read only search summaries.
+
+HOW THE TOOL WORKS
+
+The trials arrive as Comma-Separated Values (CSV) or JavaScript Object Notation (JSON).
+
+The rule names the metric, its direction, a tie-break, constraints, and the columns of searched settings.
+
+A missing tie-break is refused, because row order is not a stated rule.
+
+Numbers are compared as exact decimals, so two values that differ only in the twentieth decimal place are ordered correctly.
+
+A trial with a missing or non-finite value is set aside with a warning, and every trial that may not win is listed with its reasons.
+
+The declared winner fails when it is absent, ineligible, over a limit, beaten by a named trial, or tied after every tie-break.
+
+An optional tuning ladder, a series of rounds each gated by a test, is checked for rounds that ran after a failed gate.
+
+The receipt carries the normalized trials, the rule, the verdict, the hashes of both input files, and a content hash computed with the Secure Hash Algorithm 256-bit (SHA-256).
+
+A checker can therefore recompute the verdict from the receipt alone.
+
+The recheck first tests the seal and then judges the stored trials again, so that a receipt resealed with a false verdict is also reported.
+
+WHAT WAS BUILT
+
+The tool is written in Rust, with a command line, published JSON schemas, fourteen byte-exact conformance cases, a thin Python library, and optional adapters for Google Cloud Storage, Amazon Simple Storage Service and Azure Blob Storage.
+
+WHAT WAS MEASURED
+
+On one Linux machine, 25 tests passed in the default build and 31 with all cloud features and local storage emulators.
+
+The tests include a property test that compares the chosen winner with a plain sort on 200 generated tables, and a test that changes each value of an example receipt in turn and finds every change reported.
+
+In one run each on a 12th Gen Intel Core i7-12700H, with 100,000 generated trials and other work running on the machine, checking the files took 0.84 seconds, building a receipt 5.42 seconds, and rechecking the receipt 7.96 seconds.
+
+The cloud adapters were tried only against free emulators and never against a real cloud.
+
+On the Google side, reading passed on one emulator, and a write reached a second emulator but the adapter reported an error there, so a fully successful Google write is untested.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not run or reproduce a search.
+
+It does not correct for selection bias, the over-optimism that comes from picking the best of many tries.
+
+It cannot see a trial that was removed before sealing together with its count.
+
+The content hash is not a signature: it detects later edits and not forgery, so it should be recorded where the author of the search cannot change it.
+
+It was not tried on exports produced by real search frameworks.
+
+AVAILABILITY
+
+The code is free under the Apache-2.0 licence at https://github.com/ai-university-aiu/search-run-receipt.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).
