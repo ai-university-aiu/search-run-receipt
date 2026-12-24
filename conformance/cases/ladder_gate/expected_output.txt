@@ -1,0 +1,36 @@
+{
+  "computed_winner": "trial_52",
+  "declared_winner": "trial_52",
+  "findings": [
+    {
+      "code": "ladder_gate_not_passed",
+      "detail": "rung fine ran although the gate of rung coarse did not pass: accuracy greater_than_or_equal 0.99",
+      "trial_identifier": null
+    }
+  ],
+  "mode": "files",
+  "report_version": "1",
+  "set_aside": [
+    {
+      "reasons": [
+        "constraint_violated: size_megabytes less_than_or_equal 50"
+      ],
+      "trial_identifier": "trial_44"
+    }
+  ],
+  "tool_version": "0.1.0",
+  "trial_count": 4,
+  "verdict": "inconsistent",
+  "warnings": [
+    {
+      "code": "data_hash_missing",
+      "detail": "no data_hash is stated",
+      "trial_identifier": null
+    },
+    {
+      "code": "search_space_missing",
+      "detail": "no search_space is stated",
+      "trial_identifier": null
+    }
+  ]
+}

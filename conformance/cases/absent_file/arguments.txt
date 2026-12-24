@@ -1,0 +1,3 @@
+check
+--receipt
+inputs/absent.json

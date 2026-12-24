@@ -1,0 +1,7 @@
+check
+--trials
+inputs/trials.json
+--rule
+inputs/rule.json
+--declared_winner
+trial_37

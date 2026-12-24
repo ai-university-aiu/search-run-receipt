@@ -1,0 +1,4 @@
+trial_identifier,status,accuracy,size_megabytes,learning_rate
+trial_37,complete,0.914,48,0.003
+trial_44,complete,0.951,77,0.001
+trial_52,complete,0.921,46,0.002

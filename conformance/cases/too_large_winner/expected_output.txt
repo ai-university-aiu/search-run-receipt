@@ -1,0 +1,41 @@
+{
+  "computed_winner": "trial_52",
+  "declared_winner": "trial_44",
+  "findings": [
+    {
+      "code": "better_trial_exists",
+      "detail": "under the stated rule this trial should have won instead of trial_44",
+      "trial_identifier": "trial_52"
+    },
+    {
+      "code": "constraint_violated",
+      "detail": "constraint_violated: size_megabytes less_than_or_equal 50",
+      "trial_identifier": "trial_44"
+    }
+  ],
+  "mode": "files",
+  "report_version": "1",
+  "set_aside": [
+    {
+      "reasons": [
+        "constraint_violated: size_megabytes less_than_or_equal 50"
+      ],
+      "trial_identifier": "trial_44"
+    }
+  ],
+  "tool_version": "0.1.0",
+  "trial_count": 4,
+  "verdict": "inconsistent",
+  "warnings": [
+    {
+      "code": "data_hash_missing",
+      "detail": "no data_hash is stated",
+      "trial_identifier": null
+    },
+    {
+      "code": "search_space_missing",
+      "detail": "no search_space is stated",
+      "trial_identifier": null
+    }
+  ]
+}
