@@ -1,0 +1,71 @@
+Repository: search-run-receipt - Version 1 - 2026-12-24
+
+COMPLETION
+
+TERMS USED IN THIS DOCUMENT
+
+• A compatibility matrix is a table showing the support status of each platform for each feature.
+
+WHAT EXISTS TODAY
+
+Nothing is built yet.
+
+Only the seven DSPARCD documents exist, on a local disk.
+
+There is no source code, test, schema, example file, library, repository, release or paper.
+
+The tool is not admitted to the roster.
+
+HOW IT WAS TESTED
+
+It was not tested, because there is nothing to run.
+
+No performance, accuracy or platform figure in these documents is a measurement.
+
+WHAT IS NOT BUILT
+
+• The build and check commands.
+
+• The readers, the selection logic, the receipt and its hash.
+
+• The tuning ladder, which also awaits the Owner's confirmation.
+
+• The four storage adapters.
+
+• The five thin libraries.
+
+• The JSON schemas and the conformance examples.
+
+KNOWN LIMITS OF THE DESIGN
+
+• It cannot reproduce a search.
+
+• It cannot detect trials left out of an export unless a true trial count is declared.
+
+• The hash detects edits after sealing and not forgery before it, and a wholly rebuilt receipt has a valid hash.
+
+• It cannot tell whether the rule was written after the results were seen.
+
+• It does not correct for selection bias.
+
+COMPATIBILITY MATRIX
+
+• Open Source Software on the user's own machine: not built, not tested.
+
+• Google Cloud Platform: not built, not tested.
+
+• Amazon Web Services: not built, not tested.
+
+• Microsoft Azure: not built, not tested.
+
+DEPLOYMENT AND MONITORING
+
+The tool is planned as a single program that a user runs, so there is no service to deploy or monitor.
+
+NEXT WORK
+
+• The Owner answers the open questions in the Specification.
+
+• The Owner decides whether to admit the tool.
+
+• If admitted, the prior-art check is repeated and the build follows the order in the Refinement document.

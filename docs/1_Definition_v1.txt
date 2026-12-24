@@ -1,0 +1,187 @@
+Repository: search-run-receipt - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of search-run-receipt, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+The tool is proposed and documented, and it is not yet admitted to the roster, which only the Owner can do.
+
+THE ESSENCE IN ONE SENTENCE
+
+search_run_receipt reads the exported trials of an automated model search and the stated selection rule, rechecks that the declared winner really is the best trial under that rule, and records the evidence in a receipt sealed with a content hash.
+
+Automated model search, often called Automated Machine Learning (AutoML), tries many model designs and settings by itself, and the reader usually sees only the winner.
+
+A trial is one attempt in that search.
+
+A hyperparameter is a setting chosen before training starts, such as how fast a model learns.
+
+The search space is the set of choices that the search was allowed to make.
+
+A selection rule is the written statement of how the winner is to be chosen.
+
+A receipt is a small file that records what was chosen, from what, and by which rule.
+
+A content hash is a fixed-length code computed from data, so that changing the data changes the code.
+
+WHAT IT IS
+
+• A small, deterministic command-line program and library, written once in the Rust programming language.
+
+• A reader of trial exports in Comma-Separated Values (CSV) or JavaScript Object Notation (JSON), which are two plain-text table and data formats, from any search framework.
+
+• A checker that recomputes the best trial by plain comparison and names every reason the declared winner fails.
+
+• A recorder that writes the data hash, search space, trials, rule, declared winner, and verdict into one sealed receipt.
+
+WHAT IT IS NOT
+
+• It does not run searches or train models, and it cannot reproduce a search.
+
+• It does not correct statistically for selection bias, which is the over-optimism that comes from picking the best of many tries.
+
+• It does not judge whether the data, the metric, or the rule is a good choice.
+
+• It is not an experiment tracker, a model registry, or a signing service.
+
+• It does not prove that an export is complete or true, because it sees only what was exported.
+
+• It is not a machine learning model and holds no hidden weights.
+
+• It is not tied to any cloud and needs no vendor account.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same inputs give byte-identical receipts and reports on every platform.
+
+• principle_never_skip_silently - every trial set aside and every doubt is reported with its reason.
+
+• principle_explain_every_verdict - every failed selection names the rule part that was broken and the trials involved.
+
+• principle_no_guessing - a missing part of the rule is an error, never a default that could change the winner.
+
+• principle_honest_about_the_seal - the tool states plainly that the hash detects later edits and does not detect forgery before sealing.
+
+• principle_stand_alone - the tool shares no code with any sibling tool and needs none of them.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+The audience is reviewers, auditors, and Machine Learning (ML) leads who must accept a model that came out of an automated search.
+
+Without a record, they cannot audit what data version was used, what choices were allowed, or whether the declared winner is best under the stated rule.
+
+An example is a report that names trial_37 as best, while under the stated rule, which is highest accuracy among trials under a size limit, trial_52 was best.
+
+SUCCESS MEASURES
+
+• success_measure_planted_errors_found - on the shipped example collection, every planted wrong winner is reported with exit code one and the correct better trial, and every correct winner gets exit code zero.
+
+• success_measure_edits_detected - every single-field edit made to a sealed example receipt is reported as a content hash mismatch.
+
+• success_measure_identical_everywhere - the same inputs give byte-identical receipts on Open Source Software (OSS) running on the user's own machine, Google Cloud Platform (GCP), Amazon Web Services (AWS), and Microsoft Azure.
+
+BOLD DEFINING DECISIONS
+
+• Decision: check an exported table of trials, not a live search framework.
+
+◦ Rejected alternative: a plug-in for each framework, because reviewers often receive only files, and each plug-in would tie the tool to one framework.
+
+• Decision: pure comparison with exact decimal numbers.
+
+◦ Rejected alternative: ordinary floating point numbers, the usual fast but approximate computer numbers, because tiny rounding could flip a tie.
+
+◦ Rejected alternative: a statistical test of the winner, because that is a different job.
+
+• Decision: the receipt carries the trials themselves, so that anyone can recheck it from the receipt alone.
+
+◦ Rejected alternative: carry only hashes, which would need the original files for every check.
+
+• Decision: require a stated tie-break.
+
+◦ Rejected alternative: take the first tied row, because row order is not a stated rule.
+
+PRIOR-ART RECORD
+
+Prior art means existing work that already does the job.
+
+The No-Reinvention Commandment requires this record.
+
+EARLIER PASS (from the tool proposal, taken as reported and not all repeated here)
+
+• Five searches were run, three pages were read in full, and two pages failed to load, namely the Alan Turing Institute audit-trail page and an arXiv document.
+
+• yProv4ML: a provenance logging library under the GNU General Public License (GPL) version 3.0 with JSON output and graphs, 382 commits and no releases shown, which records runs and has no selection check.
+
+• Orchard ML exporters: part of one framework, writing the best-trial configuration, a JSON summary and a spreadsheet of top trials, with no recheck against a rule.
+
+• Optuna: Massachusetts Institute of Technology (MIT) licence, version 5.1.0 dated 2026-11-16, with best_trial and a trials table, and no receipt or independent check.
+
+• MLflow search_runs with ordering: ranks runs and writes no receipt, known from search results only and therefore UNVERIFIED.
+
+• A paper code repository by Cooper and co-authors on tuning deception, with no licence shown.
+
+RECHECK ON 2026-12-24: SEARCHES
+
+• "verify AutoML hyperparameter search winner is best under selection rule audit tool open source"
+
+• "trial leaderboard receipt tamper-evident model selection record check declared best trial constraints CLI github" (CLI, in this query, means command-line interface)
+
+• "reproducible model selection certificate: independently recompute best model from experiment export CSV with tie-break and constraints"
+
+• "model selection provenance attestation hyperparameter tuning in-toto OR sigstore search space data hash receipt"
+
+• "MLflow OR Weights and Biases plugin assert registered model is the best run by metric CI gate best run verification open source 2026"
+
+• "hyperparameter search audit trail tool sealed manifest trials search space verify reported best trial github 2026"
+
+RECHECK ON 2026-12-24: PAGES OPENED
+
+• github.com/BrandonDucar/receiptgate-mlops - ReceiptGate, MIT licence, three commits, no releases, date of last commit not shown; a model registry with metric gates and a hash-chained log; the page shows no handling of search trials and no recheck of a winner against all trials.
+
+• optuna.readthedocs.io, the Study reference page - best_trial chooses the best completed trial, and only among trials that meet the constraints set inside the search; no receipt or verification feature is described.
+
+• github.com/yuchdev/ModelCompass/issues/6 - a closed request for explainable selection policies over a model catalog; the page shows nothing about checking a declared winner against exported trials, and no licence.
+
+• skills.lc, the hyperparameter-search-logger page - written instructions saying the best configuration file should match the best trial, with no code shown that checks it.
+
+• github.com/HPCI-Lab/yProvML - only a notice that the repository moved to yProv4ML.
+
+LIMITS OF THE SEARCH
+
+Vendor consoles such as Google Vertex AI and Amazon SageMaker were not read.
+
+General tamper-evident record tools for Artificial Intelligence (AI) work appeared in search results, and apart from ReceiptGate their pages were not opened, so claims about them are UNVERIFIED.
+
+Signed attestation standards such as in-toto can carry such a record, and no published attestation type for hyperparameter search was found in the search results.
+
+VERDICT
+
+PARTIAL.
+
+Optuna and experiment trackers can already pick or rank a best trial inside their own records.
+
+The gap, in one sentence: no free tool found takes a framework-neutral export of trials with a stated selection rule, independently rechecks the declared winner, and writes a sealed receipt of that check.
+
+No good existing free tool that does this job was found, so the tool is documented and limited to that gap.
+
+The evidence has medium confidence, and the tool is small, so the Owner should decide whether it earns its own repository.
+
+CONCEPTUAL OWNER
+
+The conceptual owner is the Owner of the tools named in the constitution of the primitives.
+
+DEFINITION REFLECTION
+
+This concept was chosen over a larger run-tracking system, because good trackers already exist and the missing piece is a small independent check.
+
+The bet is that reviewers will ask for a receipt when it costs one command.
+
+The concept would be proved wrong if teams cannot export their trials in a usable form, or if their real selection rules cannot be written as one metric, a tie-break, and constraints.
+
+A wicked problem is one that cannot be fully understood until solving it begins, and here the variety of real selection rules is that part.
+
+DEFINITION CHANGE LOG
+
+• Version 1, 2026-12-24: first version.
+
+• The recording of tuning rounds, folded in from the proposed idea tuning_ladder_ledger, is included and awaits the Owner's confirmation.

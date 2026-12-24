@@ -1,0 +1,67 @@
+Repository: search-run-receipt - Version 1 - 2026-12-24
+
+REFINEMENT
+
+No code has been written, so nothing has been refined or tested yet.
+
+This document records the plan for refinement and the doubts found while writing the earlier documents.
+
+TERMS USED IN THIS DOCUMENT
+
+• Test-Driven Development (TDD) means writing a failing test, making it pass, and then tidying the code.
+
+• The London School of TDD tests a part with stand-in fakes for its neighbours.
+
+• The Chicago School of TDD tests parts together and checks the results.
+
+BUILD ORDER PLANNED
+
+• exact_decimal and canonical_json first, because every verdict and seal rests on them.
+
+• trial_reader and rule_reader, with strict_json.
+
+• selection, search_space and then ladder.
+
+• receipt, report_writer and command_line.
+
+• Cloud adapters, then the thin libraries, Python first.
+
+TESTING PLAN
+
+The Chicago style is used for the core logic.
+
+The London style is used at the storage and writing boundaries.
+
+The test plan in the Pseudocode document lists the cases.
+
+Cloud adapters are tested first against free local emulators, which are programs that imitate a cloud service, and an emulator pass is reported as an emulator pass and never as a cloud pass.
+
+REFINEMENT GATE
+
+• All tests pass in both styles.
+
+• Every Must have requirement is implemented.
+
+• Code passes the English Readable Code Annotation Verification conditions.
+
+• The Definition has been re-read and confirmed or changed through its change log.
+
+• The prior-art search has been repeated before first release.
+
+DECISIONS TO REVIEW
+
+• An export with more than one metric value for a trial, such as one row for each training step, is refused as a repeated trial identifier, which some real exports may hit.
+
+• Constraints are stated in the rule file over exported columns, unlike Optuna's constraints set inside the search, so a user must export the constrained values.
+
+• A search space with a logarithmic scale is checked only by its minimum and maximum.
+
+• Tied best trials are a finding even when the declared winner is one of them, because the stated rule does not choose it.
+
+• The optional data_hash is trusted as given.
+
+• The tool may be too small for its own repository, which is the largest risk and is put to the Owner in the Specification.
+
+REFINEMENT STATUS
+
+Not started.

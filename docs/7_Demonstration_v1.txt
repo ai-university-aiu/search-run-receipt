@@ -1,0 +1,87 @@
+Repository: search-run-receipt - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This is a plan for a demonstration, and none of it has been run, because nothing is built yet.
+
+The outputs described are expected results, not observed ones.
+
+TERMS USED IN THIS DOCUMENT
+
+• Accuracy is the share of answers a model gets right.
+
+• Model size here is in megabytes, a unit of computer storage.
+
+THE STORY
+
+A report says trial_37 is the best model of a search, and the stated rule is the highest accuracy among trials of at most 50 megabytes.
+
+THE EXAMPLE FILES
+
+trials.csv holds these lines:
+
+trial_identifier,status,accuracy,size_megabytes,learning_rate
+
+trial_12,complete,0.902,41,0.01
+
+trial_37,complete,0.914,48,0.003
+
+trial_44,complete,0.951,77,0.001
+
+trial_52,complete,0.921,46,0.002
+
+rule.json holds this text:
+
+{"rule_version":"1","metric":"accuracy","direction":"maximize","tie_break":[{"column":"size_megabytes","direction":"minimize"}],"constraints":[{"column":"size_megabytes","operator":"less_than_or_equal","value":"50"}],"parameter_columns":["learning_rate"],"declared_trial_count":4}
+
+CATCH THE WRONG WINNER
+
+Run search_run_receipt check --trials trials.csv --rule rule.json --declared_winner trial_37.
+
+Expected: exit code one, with better_trial_exists naming trial_52, and warnings that the data hash and search space are missing.
+
+The viewer can confirm by eye that trial_44 is too large and that trial_52 beats trial_37.
+
+ACCEPT THE RIGHT WINNER AND SEAL IT
+
+Run search_run_receipt build --trials trials.csv --rule rule.json --declared_winner trial_52 --output receipt.json.
+
+Expected: exit code zero and a receipt with a content hash.
+
+Run search_run_receipt check --receipt receipt.json.
+
+Expected: exit code zero.
+
+CATCH AN EDIT
+
+Change the accuracy of trial_52 inside receipt.json and run the check again.
+
+Expected: exit code one with content_hash_mismatch.
+
+CATCH A MISSING TRIAL
+
+Delete the trial_12 line from trials.csv and run the first check again.
+
+Expected: the trial_count_differs warning.
+
+SHOW THE LIMIT
+
+Delete the trial_52 line, set declared_trial_count to 3, and declare trial_37.
+
+Expected: exit code zero, which shows honestly that the tool cannot see a trial that was removed together with its count before sealing.
+
+THE TUNING LADDER (awaiting the Owner's confirmation)
+
+Add a ladder whose first round gate asks accuracy of at least 0.99 and whose second round lists trials.
+
+Expected: ladder_gate_not_passed.
+
+COMPARISON WITH THE SUCCESS MEASURES
+
+The three success measures in the Definition are not yet met or measured.
+
+A demonstration on the user's own machine would address the first two, and only runs on all four platforms would address the third.
+
+WHAT A VIEWER SHOULD CONCLUDE
+
+A passing check means the declared winner is best under the stated rule among the exported trials, and nothing more.

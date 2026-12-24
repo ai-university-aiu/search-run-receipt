@@ -1,0 +1,281 @@
+Repository: search-run-receipt - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of search_run_receipt, and every requirement traces to a principle in the Definition document.
+
+Each requirement has a priority on the MoSCoW scale (Must have, Should have, Could have, Won't have this time) and a check by which it is judged.
+
+TERMS USED IN THIS DOCUMENT
+
+• A schema is a machine-checkable description of what a file must contain.
+
+• An adapter is a thin piece of code that translates between the tool's own interface and one platform's services.
+
+• A constraint is a condition a trial must meet to be allowed to win, such as model size at most fifty.
+
+• A tie-break is the stated rule for choosing between trials with equal metric values.
+
+• SHA-256 is Secure Hash Algorithm 256-bit, a standard way to compute a content hash.
+
+• Canonical JSON means one fixed way of writing JSON, so that equal content always gives equal bytes.
+
+SCOPE OF VERSION 0.1.0
+
+Version 0.1.0 contains every Must have requirement and every Should have requirement marked as included.
+
+THE COMMANDS
+
+• search_run_receipt build --trials trials.csv --rule rule.json --output receipt.json
+
+• search_run_receipt check --receipt receipt.json
+
+• search_run_receipt check --trials trials.json --rule rule.json --declared_winner trial_37
+
+The build command also accepts --declared_winner, and the rule file may instead carry declared_winner.
+
+If neither gives a winner, or the two disagree, the run stops with exit code two.
+
+The build command writes the receipt even when the selection is inconsistent, because a failed check is also evidence.
+
+The check command prints a JSON report to standard output, and --output writes it to a location instead.
+
+Every command accepts --configuration for a JSON settings file.
+
+EXIT CODES
+
+• 0 - the selection is valid.
+
+• 1 - a finding: the selection is inconsistent, or a receipt does not match its own content.
+
+• 2 - a configuration or schema error.
+
+• 3 - an input that cannot be read, or an output that cannot be written.
+
+• 4 - an internal error.
+
+THE DATA MODEL
+
+THE RULE FILE
+
+• rule_version is the text 1.
+
+• metric is the name of the column or field that is judged.
+
+• direction is maximize or minimize.
+
+• tie_break is a non-empty list, each item holding column and direction, applied in order.
+
+• constraints is a list, each item holding column, operator, and value.
+
+◦ operator is one of less_than, less_than_or_equal, greater_than, greater_than_or_equal, equal, not_equal, or one_of.
+
+• trial_identifier_column names the column that identifies a trial, and it defaults to trial_identifier.
+
+• status_column names the column holding the trial status, and it defaults to status.
+
+• eligible_statuses lists the statuses allowed to win, and it defaults to complete.
+
+• eligible_trials, when present, limits the winner to the listed identifiers.
+
+• parameter_columns lists the columns that hold searched settings.
+
+• declared_trial_count, declared_winner, data_hash, search_space, and tuning_ladder are optional.
+
+◦ data_hash is the text sha256 followed by a colon and sixty-four hexadecimal digits, supplied by the user for the data version searched.
+
+◦ search_space maps each parameter name to a list of allowed values or to a minimum and maximum.
+
+The defaults above never change which of two eligible trials is better.
+
+THE TRIAL EXPORT
+
+A CSV export has one header row and one row for each trial.
+
+A JSON export is a list of flat objects, or an object with a trials list of flat objects.
+
+Column names in the rule file let an export from any framework be read without renaming its columns.
+
+A framework's export that is nested or not tabular must first be flattened by the user.
+
+The exact export shapes of Vertex AI and SageMaker have not been read, so support for them means support for their CSV or JSON tables and is UNVERIFIED.
+
+THE RECEIPT
+
+• receipt_version, and tool_version 0.1.0.
+
+• data_hash and search_space, or null when not supplied.
+
+• trials, sorted by trial identifier, each with identifier, status, parameters, and the values the rule uses, with numbers kept as exact decimal text.
+
+• trial_count, rule, declared_winner, computed_winner, verdict, findings, and warnings.
+
+• tuning_ladder, when supplied.
+
+• trials_source_hash and rule_source_hash, the hashes of the two input files.
+
+• content_hash, the SHA-256 of the canonical JSON of the receipt without this field.
+
+The receipt holds no time, user name, or machine name, so that equal inputs give equal bytes.
+
+FINDINGS (each gives exit code one)
+
+• declared_winner_not_found - the declared trial is not in the export.
+
+• ineligible_winner - the declared trial has a status or identifier that is not allowed.
+
+• constraint_violated - the declared trial breaks a named constraint.
+
+• better_trial_exists - an eligible trial beats the declared one, and it is named.
+
+• unresolved_tie - trials remain equal after every tie-break.
+
+• no_eligible_trial - no trial may win.
+
+• content_hash_mismatch - a receipt was changed after sealing.
+
+• receipt_verdict_mismatch - the verdict stored in a receipt differs from the recomputed one.
+
+• ladder_gate_not_passed - a tuning round ran although the round before it did not pass its gate.
+
+WARNINGS (reported, exit code unchanged)
+
+• trial_count_differs - the export holds a different number of trials than declared, so trials may be missing.
+
+• metric_value_unusable - a trial has a missing or non-finite value, such as not-a-number, and is set aside.
+
+• parameter_outside_search_space - a trial used a setting outside the stated search space.
+
+• data_hash_missing and search_space_missing.
+
+TUNING LADDER (folded in from tuning_ladder_ledger, awaiting the Owner's confirmation)
+
+A tuning ladder is a series of tuning rounds in which each round may start only if the one before it passed a test, called its gate.
+
+tuning_ladder is an ordered list, each rung holding rung_name, trial_identifiers, and gate with column, operator, and value.
+
+A gate passes when at least one complete trial of that rung meets it.
+
+The tool checks that every rung after a failed gate lists no trials, and that every listed trial exists and belongs to only one rung.
+
+THE FUNCTIONAL REQUIREMENTS
+
+• requirement_build_command (Must have, principle_explain_every_verdict, checked by acceptance_receipt_built).
+
+• requirement_check_receipt (Must have, principle_honest_about_the_seal, checked by acceptance_edits_detected).
+
+• requirement_check_files (Must have, principle_explain_every_verdict, checked by acceptance_wrong_winner_named).
+
+• requirement_read_formats (Must have, principle_same_input_same_answer, checked by acceptance_formats_agree) - CSV and JSON of the same trials give the same trials and verdict.
+
+• requirement_exact_comparison (Must have, principle_same_input_same_answer, checked by acceptance_close_values_ordered).
+
+• requirement_stated_tie_break (Must have, principle_no_guessing, checked by acceptance_missing_tie_break_refused).
+
+• requirement_trial_count_warning (Must have, principle_never_skip_silently, checked by acceptance_omission_warned).
+
+• requirement_search_space_warning (Should have, included, principle_never_skip_silently, checked by acceptance_outside_space_warned).
+
+• requirement_tuning_ladder (Should have, included pending confirmation, principle_explain_every_verdict, checked by acceptance_ladder_gate).
+
+• requirement_published_schemas (Must have, principle_stand_alone, checked by acceptance_schema_validation).
+
+• requirement_strict_input (Must have, principle_no_guessing, checked by acceptance_ambiguity_refused) - repeated JSON keys, repeated column names, unknown rule fields, and repeated trial identifiers are refused with exit code two.
+
+• requirement_location_forms (Must have, principle_same_input_same_answer, checked by acceptance_four_location_forms) - local paths, gs://, s3://, and abfss:// are accepted for inputs and outputs.
+
+• requirement_thin_libraries (Should have, included, principle_stand_alone, checked by acceptance_library_conformance) - Python first, then Java, JavaScript or TypeScript, Go, and C Sharp, each wrapping the command line with no decision logic.
+
+THE NON-FUNCTIONAL REQUIREMENTS
+
+• requirement_determinism (Must have) - byte-identical output on every supported platform.
+
+• requirement_performance (Should have, included) - one hundred thousand trials checked in under ten seconds on a laptop-class machine, which is a target and not a measurement.
+
+• requirement_limits (Must have) - inputs above maximum_file_bytes, 268,435,456 by default, are refused with exit code three.
+
+• requirement_secure_defaults (Must have) - no secrets in files or logs, no network use for local paths, and no execution of anything read.
+
+• requirement_code_quality (Must have) - files of at most five hundred lines, functions of at most fifty lines, and English Readable Code comments with Purpose clauses.
+
+• requirement_licence (Must have) - Apache-2.0.
+
+THE REQUIREMENTS WON'T HAVE THIS TIME
+
+• Running or resuming searches.
+
+• Statistical correction for selection bias.
+
+• Digital signatures and public transparency logs.
+
+• Rules with several metrics weighted into one score, or a set of equally good compromise trials.
+
+• A web service, so no Representational State Transfer (REST) interface is offered, which the Language Reach Commandment asks only of tools that run as services.
+
+• Writing into the ledger format of a sibling tool.
+
+ACCEPTANCE CRITERIA
+
+• acceptance_receipt_built - a valid example gives a receipt that passes its schema and exit code zero.
+
+• acceptance_wrong_winner_named - the trial_37 and trial_52 example gives better_trial_exists naming trial_52.
+
+• acceptance_edits_detected - changing any field of a receipt gives content_hash_mismatch.
+
+• acceptance_formats_agree - the CSV and JSON forms give the same verdict.
+
+• acceptance_close_values_ordered - values differing only in the twentieth decimal place are ordered correctly.
+
+• acceptance_missing_tie_break_refused - a rule with no tie_break gives exit code two.
+
+• acceptance_omission_warned - a declared count of sixty with fifty-nine rows gives trial_count_differs.
+
+• acceptance_outside_space_warned - a setting outside the search space is warned by name.
+
+• acceptance_ladder_gate - a rung with trials after a failed gate gives ladder_gate_not_passed.
+
+• acceptance_schema_validation - every written document passes its published schema.
+
+• acceptance_ambiguity_refused - each ambiguous input case gives exit code two and names the problem.
+
+• acceptance_four_location_forms - the same inputs from all four location forms give identical output.
+
+• acceptance_library_conformance - each library passes the shared example suite.
+
+SUCCESS METRICS
+
+• metric_planted_errors_found - one hundred percent of planted wrong winners found and no correct winner rejected, on the example suite.
+
+• metric_edits_detected - one hundred percent of single-field edits detected.
+
+• metric_identical_everywhere - zero differing bytes across the four platforms.
+
+FAILURE MODES AND GUARDRAILS
+
+• Omitted trials, where the export hides failures - the receipt records the count and warns when a declared count differs, but it cannot detect omission when no count is declared.
+
+• Ties - an unstated tie-break is refused, and a remaining tie is a finding.
+
+• Edited exports - the hash detects change after sealing and not forgery before it, and someone who rebuilds a whole receipt can make a new valid hash, so record the content_hash somewhere the author cannot change.
+
+• Ineligible winner - reported with the violated constraint.
+
+• A rule written after seeing results - the tool cannot detect this, and the reviewer should record the rule file hash before the search.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• The user can export trials as a table.
+
+• The data hash supplied by the user is correct, because the tool does not read the data.
+
+• Open source Rust libraries for CSV, JSON, decimal numbers, hashing, and object storage are available, and their licences are to be checked at build time.
+
+OPEN QUESTIONS
+
+• Should this be its own repository, or fold into a sibling run-sealing tool, given that it is very small? Owner of the question: the Owner; needed by 2027-01-15.
+
+• Is the folded-in tuning ladder confirmed or removed? Owner of the question: the Owner; needed by 2027-01-15.
+
+• Are data_hash and search_space acceptable as optional with warnings, or must build require them? Owner of the question: the Owner; needed by 2027-01-15.
+
+• Should the winner be allowed in the rule file as well as on the command line? Owner of the question: the Owner; needed by 2027-01-15.
